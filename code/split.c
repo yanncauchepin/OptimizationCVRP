@@ -30,11 +30,11 @@ void add_arc_graph (struct graph* graph, int predecessor, int successor, double 
 	}
 }
 
-void split_graph (int size, int* T, int capacity_vehicle, double** distance_matrix, int* delivery_demands, struct graph* graph) {
+void split_graph (int size, int* T, double capacity_vehicle, double** distance_matrix, int* delivery_demands, struct graph* graph) {
 	int j ;
 	for (int i=0 ; i<(size-1) ; i++) {
 		j = i ;
-		int load = 0 ;
+		double load = 0 ;
 		double cost = 0 ;
 		while (j < (size-1) && load <= capacity_vehicle) {
 			load += delivery_demands[T[j]-1] ;

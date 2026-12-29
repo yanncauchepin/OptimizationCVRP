@@ -1,3 +1,5 @@
+#include <ctype.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "bellman.h"
@@ -30,14 +32,28 @@ int main (int argc, char *argv[]) {
     }
 
     // Get the maximum vehicle capacity
-    int capacity_vehicle;
-    fscanf(file, "%d\n", &capacity_vehicle);
+    double capacity_vehicle;
+    char separator;
+    if (fscanf(file, "%lf%c", &capacity_vehicle, &separator) != 2 ||
+        !isspace((unsigned char)separator) || !isfinite(capacity_vehicle) || capacity_vehicle <= 0) {
+        fprintf(stderr, "Expected a positive, finite vehicle capacity.\n");
+        fclose(file);
+        return 1;
+    }
 
     // Get the delivery demands
     int *delivery_demands;
     delivery_demands = (int *)malloc((nb_customer+1)*sizeof(int));
     for (int i=0 ; i<nb_customer ; i++) {
-        fscanf(file, "%d", &delivery_demands[i]);
+        // Each customer needs a feasible single-customer route in the split graph.
+        if (fscanf(file, "%d%c", &delivery_demands[i], &separator) != 2 ||
+            !isspace((unsigned char)separator) || delivery_demands[i] < 0 ||
+            delivery_demands[i] > capacity_vehicle) {
+            fprintf(stderr, "Invalid or infeasible demand for customer %d.\n", i+1);
+            free(delivery_demands);
+            fclose(file);
+            return 1;
+        }
     }
 
     // Get the distance matrix

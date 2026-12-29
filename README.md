@@ -17,9 +17,10 @@ Before running this code, ensure you have the following :
 The input files have specific arguments which can be formatted into simple
 ***txt*** files, where :
 - The first line corresponds to the number of customers to be delivered.
-- The second line corresponds to the maximum capacity in units of the vehicles.
-- The third line corresponds to the delivery requests in units of each customer
-which must be less than the maximum capacity of the vehicles.
+- The second line gives the maximum vehicle capacity as a positive, finite number
+such as `10` or `10.5`. Use a decimal point for fractional capacities.
+- The third line gives each customer's demand in nonnegative whole units. Each
+demand must fit in one vehicle. A load equal to the capacity is allowed.
 - The last lines correspond to the symmetrical matrix of the various distances
 between the depot and the different customer ; the first index corresponding to
 the depot.
@@ -58,6 +59,10 @@ make all
 cd ..
 ./cvrp dataset/small_example_int.txt
 ```
+
+Run `make -C code test` from the repository root to check integer and fractional
+capacities in a temporary directory. For two customers requesting two units
+each, a capacity of `3.5` requires two rounds, while `4` or `4.5` allows one.
 
 ## Monitor
 
