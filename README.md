@@ -61,9 +61,8 @@ cd ..
 
 ## Monitor
 
-To configure the heuristic algorithm used in this program, the user have to inform value during the execution of the program. The user have to provide :
-- **First Customer** : Integer value between 0 and the total number of customers minus one, due to variable indexing. If the value informed is not available, the default value 0 is then used.
+When prompted, enter the **first customer** using the customer IDs in the distance matrix, from 1 to the number of customers. Row 0 is the depot. Invalid input defaults to customer 1.
 
 ## Results 
 
-The program will saved the first customer to deliver, the minimum distance cost of the solution and each ordered round to complete the total delivery requests in the **output** directory in the file named ***output.txt***.
+The program writes the first customer, total distance and ordered rounds to `output/output.txt`.

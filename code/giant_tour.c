@@ -23,10 +23,13 @@ void giant_tour (int start, int nb_customer, double** distance_matrix, int* T) {
         // Add the current customer to the T array and mark it
         T[i] = current ;
         visited[current-1] = TRUE ;
+        if (i == nb_customer-1) {
+            break ;
+        }
 
-        // Initialize variables for finding the nearest neighbor
+        // At least one unvisited customer remains, even if all distances are zero.
         int j = 1 ;
-        while ((visited[j-1] == TRUE || distance_matrix[current][j] == 0) && (j <= nb_customer)) {
+        while (visited[j-1] == TRUE) {
             j++ ;
         }
 
@@ -36,7 +39,7 @@ void giant_tour (int start, int nb_customer, double** distance_matrix, int* T) {
         // Navigate into a column to find the nearest unvisited neighbor
         for (int j=1 ; j<(nb_customer+1) ; j++) {
             if (visited[j-1] == FALSE && distance_matrix[current][j] != 0) {
-                if (distance_matrix[current][j] < min) {
+                if (min == 0 || distance_matrix[current][j] < min) {
                     min = distance_matrix[current][j] ;
                     index_min = j ;
                 }

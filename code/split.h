@@ -9,7 +9,7 @@ represent the routes and the vertices represent transitions between two routes.
 The algorithm requires a graph data structure where :
 - nb_vertices : positive integer corresponding to the number of vertices.
 - nb_edges : integer corresponding to the number of arcs.
-- head : dynamic array of size (nb_vertices-1)
+- head : dynamic array of size nb_vertices, ending with the total arc count
 - successor : dynamic array of size nb_edges corresponding to successors.
 - edge_weights : dynamic array of size nb_edges corresponding to costs.
 
