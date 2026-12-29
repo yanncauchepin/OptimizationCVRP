@@ -1,3 +1,5 @@
+#include <ctype.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "bellman.h"
@@ -21,21 +23,37 @@ int main (int argc, char *argv[]) {
 
     // IMPORTING DATA FORM THE SOURCE FILE
 
-    file = fopen(argv[1], "r");
-
     // Get the number of customer to deliver
     int nb_customer;
-    fscanf(file, "%d\n", &nb_customer);
+    if (fscanf(file, "%d", &nb_customer) != 1 || nb_customer < 1) {
+        fprintf(stderr, "Expected a positive number of customers.\n");
+        fclose(file);
+        return 1;
+    }
 
     // Get the maximum vehicle capacity
-    int capacity_vehicle;
-    fscanf(file, "%d\n", &capacity_vehicle);
+    double capacity_vehicle;
+    char separator;
+    if (fscanf(file, "%lf%c", &capacity_vehicle, &separator) != 2 ||
+        !isspace((unsigned char)separator) || !isfinite(capacity_vehicle) || capacity_vehicle <= 0) {
+        fprintf(stderr, "Expected a positive, finite vehicle capacity.\n");
+        fclose(file);
+        return 1;
+    }
 
     // Get the delivery demands
     int *delivery_demands;
     delivery_demands = (int *)malloc((nb_customer+1)*sizeof(int));
     for (int i=0 ; i<nb_customer ; i++) {
-        fscanf(file, "%d", &delivery_demands[i]);
+        // Each customer needs a feasible single-customer route in the split graph.
+        if (fscanf(file, "%d%c", &delivery_demands[i], &separator) != 2 ||
+            !isspace((unsigned char)separator) || delivery_demands[i] < 0 ||
+            delivery_demands[i] > capacity_vehicle) {
+            fprintf(stderr, "Invalid or infeasible demand for customer %d.\n", i+1);
+            free(delivery_demands);
+            fclose(file);
+            return 1;
+        }
     }
 
     // Get the distance matrix
@@ -54,11 +72,10 @@ int main (int argc, char *argv[]) {
     // ASKING THE FIRST CUSTOMER TO APPLY HEURISTIC
 
     int first_customer;
-    printf("Enter the first customer to deliver (from to 0 to %d included) : ", (nb_customer-1));
-    scanf("%d", &first_customer);
-    if (first_customer < 0 || first_customer > (nb_customer-1)) {
-      printf("First customer %d not available. Default value 0 applied.\n", first_customer) ;
-      first_customer = 0;
+    printf("Enter the first customer to deliver (1 to %d) : ", nb_customer);
+    if (scanf("%d", &first_customer) != 1 || first_customer < 1 || first_customer > nb_customer) {
+        printf("Using the first customer (1).\n");
+        first_customer = 1;
     }
 
     // COMPUTING ALGORITHMS
@@ -83,10 +100,12 @@ int main (int argc, char *argv[]) {
 
     // DISPLAYING THE FINAL RESULT
 
-    char output_file_path[] = "Output/output.txt";
+    int result = 0;
+    char output_file_path[] = "output/output.txt";
     FILE* output_file = fopen(output_file_path, "w");
     if (output_file == NULL) {
       fprintf(stderr, "Unable to open the file %s for writing.\n", output_file_path);
+      result = 1;
     } else {
       fprintf(output_file, "First customer to deliver : %d.\n", first_customer);
       fprintf(output_file, "Total distance cost : %lf.\n", potentials[nb_customer]);
@@ -101,8 +120,12 @@ int main (int argc, char *argv[]) {
         i = parents[i] ;
         nb_round++ ;
       }
-      printf("Ordered rounds successfully written to '%s'.\n", output_file_path);
-      fclose(file);
+      if (fclose(output_file) != 0) {
+        fprintf(stderr, "Unable to write the file %s.\n", output_file_path);
+        result = 1;
+      } else {
+        printf("Ordered rounds successfully written to '%s'.\n", output_file_path);
+      }
     }
 
     // FREE DYNAMICALLY ALLOCATED VARIABLES
@@ -116,5 +139,5 @@ int main (int argc, char *argv[]) {
     free(potentials);
     free(parents);
 
-    return 0;
+    return result;
 }

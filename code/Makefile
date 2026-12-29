@@ -1,6 +1,10 @@
 all : main.o giant_tour.o split.o bellman.o
 	gcc -o ../cvrp *.o -Wall
 
+.PHONY: test
+test: all
+	sh ../tests/capacity.sh
+
 giant_tour.o : giant_tour.h giant_tour.c
 	gcc -c giant_tour.h giant_tour.c -Wall
 
